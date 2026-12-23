@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block title %}Manager Admin Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1>👔 Manager Admin Portal</h1>
+        <p class="text-muted mb-0">Welcome, {{ user.first_name|default:user.username }}! Full access to users, products, and deliveries.</p>
+    </div>
+    <a href="{% url 'products:manager_add_user' %}" class="btn btn-success">
+        <i class="bi bi-person-plus"></i> Add New User
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-2">
+        <div class="stat-card">
+            <h3>{{ user_count }}</h3>
+            <p>Total Users</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="stat-card">
+            <h3>{{ product_count }}</h3>
+            <p>Total Products</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="stat-card">
+            <h3>{{ order_count }}</h3>
+            <p>Total Orders</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-2">
+        <div class="stat-card">
+            <h3>Rs. {{ total_revenue }}</h3>
+            <p>Total Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== USERS MANAGEMENT ==================== -->
+<h2 class="mt-4">Users Management</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>Username</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Role</th>
+                <th>Verified</th>
+                <th>Active</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ u.get_full_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.phone|default:"-" }}</td>
+                <td>{{ u.address|default:"-"|truncatechars:30 }}</td>
+                <td><span class="badge bg-info text-dark">{{ u.get_role_display }}</span></td>
+                <td>{% if u.is_verified %}✅{% else %}❌{% endif %}</td>
+                <td>{% if u.is_active %}✅{% else %}❌{% endif %}</td>
+                <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <a href="{% url 'products:manager_edit_user' u.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                        <a href="{% url 'products:manager_toggle_user_active' u.pk %}" class="btn btn-sm btn-warning">
+                            {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+                        <a href="{% url 'products:manager_delete_user' u.pk %}" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete user {{ u.username }}? This cannot be undone.')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">No users found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ==================== PRODUCTS MANAGEMENT ==================== -->
+<h2 class="mt-5">Products Management</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Seller</th>
+                <th>Type</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}" alt="{{ p.name }}" style="width:55px;height:55px;object-fit:cover;border-radius:5px;">
+                    {% else %}
+                        <span class="text-muted">📷</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.name }}</td>
+                <td>{{ p.seller.username }} <small class="text-muted">({{ p.seller.get_role_display }})</small></td>
+                <td>{{ p.get_product_type_display }}</td>
+                <td>Rs. {{ p.price }} <small>{{ p.unit }}</small></td>
+                <td>{{ p.stock }}</td>
+                <td>{% if p.is_available %}✅{% else %}❌{% endif %}</td>
+                <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <a href="{% url 'products:manager_edit_product' p.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                        <a href="{% url 'products:manager_toggle_product' p.pk %}" class="btn btn-sm btn-warning">Toggle</a>
+                        <a href="{% url 'products:manager_delete_product' p.pk %}" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Delete product {{ p.name }}?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center text-muted">No products found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ==================== ORDERS & DELIVERY MANAGEMENT ==================== -->
+<h2 class="mt-5">Orders & Delivery Management</h2>
+<div class="table-responsive">
+    <table class="table table-striped table-bordered align-middle mt-2">
+        <thead class="table-dark">
+            <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Contact</th>
+                <th>Shipping Address</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Payment</th>
+                <th>Delivery Info</th>
+                <th>Status</th>
+                <th>Update Delivery Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+            <tr>
+                <td>#{{ o.id }}</td>
+                <td>
+                    {{ o.full_name }}<br>
+                    <small class="text-muted">@{{ o.user.username }}</small>
+                </td>
+                <td>
+                    {{ o.email }}<br>
+                    {{ o.phone }}
+                </td>
+                <td>{{ o.address }}</td>
+                <td>
+                    <ul class="list-unstyled mb-0 small">
+                        {% for item in o.items.all %}
+                            <li>{{ item.product_name }} x {{ item.quantity }} (Rs. {{ item.subtotal }})</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td><strong>Rs. {{ o.total_amount }}</strong></td>
+                <td>{{ o.payment_method }}</td>
+                <td>
+                    <strong>{{ o.get_delivery_method_display }}</strong><br>
+                    {% if o.delivery_date %}<small>Date: {{ o.delivery_date }}</small><br>{% endif %}
+                    {% if o.delivery_notes %}<small>Notes: {{ o.delivery_notes }}</small>{% endif %}
+                </td>
+                <td>
+                    <span class="badge bg-secondary">{{ o.get_status_display }}</span>
+                </td>
+                <td style="min-width: 190px;">
+                    <form method="post" action="{% url 'products:update_order_status' o.pk %}">
+                        {% csrf_token %}
+                        <select name="status" class="form-select form-select-sm mb-1">
+                            {% for val, label in o.STATUS_CHOICES %}
+                                <option value="{{ val }}" {% if o.status == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <input type="text" name="delivery_notes" class="form-control form-control-sm mb-1"
+                               placeholder="Delivery note..." value="{{ o.delivery_notes }}">
+                        <button type="submit" class="btn btn-sm btn-success w-100">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="text-center text-muted">No orders found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

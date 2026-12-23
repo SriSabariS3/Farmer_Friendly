@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Products - Farmers Market{% endblock %}
+
+{% block content %}
+<h1>All Products</h1>
+
+<form method="get" class="mb-4 row g-2">
+    <div class="col-md-4">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search products..." value="{{ search }}">
+    </div>
+    <div class="col-md-3">
+        <select name="type" class="form-select">
+            <option value="">All Types</option>
+            <option value="vegetable" {% if product_type == 'vegetable' %}selected{% endif %}>Vegetables</option>
+            <option value="fruit" {% if product_type == 'fruit' %}selected{% endif %}>Fruits</option>
+            <option value="agricultural" {% if product_type == 'agricultural' %}selected{% endif %}>Agricultural</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">Filter</button>
+    </div>
+</form>
+
+<div class="row">
+    {% for product in products %}
+        {% include 'products/_product_card.html' %}
+    {% empty %}
+        <p class="text-center text-muted">No products found.</p>
+    {% endfor %}
+</div>
+{% endblock %}

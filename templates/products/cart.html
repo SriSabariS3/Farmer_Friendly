@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart - Farmers Market{% endblock %}
+
+{% block content %}
+<h1>Your Shopping Cart</h1>
+
+{% if items %}
+<div class="cart-container">
+    {% for item in items %}
+    <div class="cart-item">
+        <div class="cart-item-details">
+            {% if item.product.image %}
+                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-item-image">
+            {% else %}
+                <div class="placeholder-img cart-item-image">📷</div>
+            {% endif %}
+            <div class="cart-item-info">
+                <h3>{{ item.product.name }}</h3>
+                <p class="item-price">Rs. {{ item.product.price }} {{ item.product.unit }}</p>
+                <div class="quantity-control">
+                    <a href="{% url 'products:decrease_quantity' item.id %}" class="qty-btn">-</a>
+                    <span class="quantity">{{ item.quantity }}</span>
+                    <a href="{% url 'products:increase_quantity' item.id %}" class="qty-btn">+</a>
+                    <a href="{% url 'products:remove_from_cart' item.id %}" class="remove-btn">Remove</a>
+                </div>
+                <p class="subtotal">Subtotal: Rs. {{ item.subtotal }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="cart-summary">
+        <h3>Total: Rs. {{ cart.total_price }}</h3>
+        <p>Total Items: {{ cart.total_items }}</p>
+        <a href="{% url 'products:checkout' %}" class="btn btn-success btn-lg">Proceed to Checkout</a>
+        <a href="{% url 'products:clear_cart' %}" class="btn btn-outline-danger">Clear Cart</a>
+    </div>
+</div>
+{% else %}
+<div class="empty-cart text-center py-5">
+    <p class="empty-cart-message">Your cart is empty</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-success">Continue Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

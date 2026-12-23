@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Verify OTP - Farmers Market{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <h1>Verify Your Email</h1>
+    <p class="subtitle">We sent a 6-digit code to <strong>{{ email }}</strong></p>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="otp">Enter OTP Code</label>
+            <input type="text" name="otp" id="otp" class="form-control form-control-lg"
+                   maxlength="6" pattern="[0-9]{6}" placeholder="000000"
+                   style="text-align:center; letter-spacing:8px; font-size:24px;" required>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg w-100">Verify</button>
+    </form>
+</div>
+{% endblock %}

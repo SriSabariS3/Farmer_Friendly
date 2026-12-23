@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Home - Farmers Market{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h1>Welcome to Farmers Market</h1>
+    <p>Fresh vegetables, fruits, and agricultural products directly from farmers</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-lg btn-success">Shop Now</a>
+</div>
+
+{% if vegetables %}
+<section class="mb-5">
+    <h2>🥬 Fresh Vegetables</h2>
+    <div class="row">
+        {% for p in vegetables %}
+            {% include 'products/_product_card.html' with product=p %}
+        {% endfor %}
+    </div>
+    <a href="{% url 'products:product_list' %}?type=vegetable" class="btn btn-outline-success">View All Vegetables</a>
+</section>
+{% endif %}
+
+{% if fruits %}
+<section class="mb-5">
+    <h2>🍎 Fresh Fruits</h2>
+    <div class="row">
+        {% for p in fruits %}
+            {% include 'products/_product_card.html' with product=p %}
+        {% endfor %}
+    </div>
+    <a href="{% url 'products:product_list' %}?type=fruit" class="btn btn-outline-success">View All Fruits</a>
+</section>
+{% endif %}
+
+{% if agri_products %}
+<section class="mb-5">
+    <h2>🚜 Agricultural Products</h2>
+    <div class="row">
+        {% for p in agri_products %}
+            {% include 'products/_product_card.html' with product=p %}
+        {% endfor %}
+    </div>
+    <a href="{% url 'products:product_list' %}?type=agricultural" class="btn btn-outline-success">View All Agricultural Products</a>
+</section>
+{% endif %}
+{% endblock %}

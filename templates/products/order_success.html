@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Order Success - Farmers Market{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1>✅ Order Placed Successfully!</h1>
+    <p class="lead">Thank you for your order, {{ order.full_name }}!</p>
+    <p>Order ID: <strong>#{{ order.id }}</strong></p>
+    <p>Total: <strong>Rs. {{ order.total_amount }}</strong></p>
+    <p>Payment: {{ order.payment_method }}</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-success">Continue Shopping</a>
+</div>
+{% endblock %}
